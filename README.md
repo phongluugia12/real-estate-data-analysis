@@ -16,6 +16,7 @@ The dataset contains inconsistent addresses, missing property attributes, probab
 - Compared asking prices per square metre by location, legal status, furniture condition, and house direction.
 - Used Z-scores to flag unusually high or low asking prices within each location for further review.
 - Built a Power BI report with location and price filters, price units, and listing counts in tooltips.
+- Used a pandas notebook to reproduce the Power BI median and inspect the distribution of asking prices per square metre.
 
 ## Data Summary
 
@@ -64,6 +65,7 @@ Total asking price is expressed in **billion VND**, area in **m²**, and unit pr
 | DBeaver | SQL development and query execution |
 | PostgreSQL | Data cleaning, dimensional modeling, and analysis |
 | Power BI | Interactive reporting and measures |
+| Python (pandas, Matplotlib) | CSV validation, descriptive statistics, and a histogram |
 | Git & GitHub | Version control and project documentation |
 
 Workflow: **Source CSV → Raw table → Cleaned staging table → Star schema → SQL analysis → Power BI report**.
@@ -131,6 +133,15 @@ In that report view:
 
 These figures are rounded values from the report snapshot. Filtering changes the observations included and can change the results. Category labels reflect the source data; they are not independent verification of a property's condition or legal documentation.
 
+## Python EDA
+
+The [pandas notebook](housing_eda.ipynb) checks the PostgreSQL export, filters out three area-suspect rows, and reproduces the Power BI median of **102.8 million VND/m²** across **27,524 listings**. A histogram shows a right-skewed distribution. Among 50 listings in Hoàn Kiếm, one asking price of 400 million VND/m² was flagged for review (Z-score 3.03).
+
+Across 19 Hanoi districts with at least 30 valid prices each, Ba Đình and Cầu Giấy had the same median of **176.7 million VND/m²** in the sample. The middle half of prices spanned a wider range in Ba Đình, with an interquartile range of **67.9 million VND/m²** versus **50.0 million VND/m²** in Cầu Giấy.
+
+1. Once the project tables are ready, run [the read-only export query](export_housing_eda.sql) and save the result with headers as a UTF-8 CSV named `housing_price.csv`.
+2. In Google Colab, open `housing_eda.ipynb`, upload the CSV to the session's Files pane, and run all cells. For a local Jupyter session, install pandas and Matplotlib and run the notebook from the directory containing the CSV.
+
 ## Power BI Dashboard
 
 ![Vietnam real estate dashboard overview](dashboard-overview.png)
@@ -160,6 +171,8 @@ The location chart uses a minimum of 30 populated unit-price observations in the
 | [04_create_fact_table.sql](04_create_fact_table.sql) | Create and populate the fact table |
 | [05_business_insights.sql](05_business_insights.sql) | Run the analytical queries |
 | [06_validation_checks.sql](06_validation_checks.sql) | Run read-only checks for row counts, missing values, foreign-key references, and selected location mappings |
+| [export_housing_eda.sql](export_housing_eda.sql) | Export the seven columns used in the Python analysis |
+| [housing_eda.ipynb](housing_eda.ipynb) | Reproduce the Power BI median, compare district price distributions, and screen prices in Hoàn Kiếm |
 | [DATA_QUALITY_LOG.md](DATA_QUALITY_LOG.md) | Record data issues, decisions, and checks |
 | [vietnam-housing-market-analysis.pbix](vietnam-housing-market-analysis.pbix) | Interactive Power BI report and data model |
 
